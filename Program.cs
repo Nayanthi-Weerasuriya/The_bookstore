@@ -4,8 +4,6 @@ namespace BookstoreApp
 {
     class Program
     {
-        static DataStore ds = DataStore.GetInstance();
-
         static void Main(string[] args)
         {
             bool exit = false;
@@ -54,7 +52,8 @@ namespace BookstoreApp
             Console.Write("Enter NIC: ");
             string nic = Console.ReadLine();
 
-            var existingCustomer = ds.Customers.Find(c => c.NIC == nic);
+            var dataStore = DataStore.GetInstance();
+            var existingCustomer = dataStore.Customers.Find(c => c.NIC == nic);
             if (existingCustomer != null)
             {
                 Console.WriteLine("Error: A customer with this NIC already exists.");
@@ -69,7 +68,7 @@ namespace BookstoreApp
             string contact = Console.ReadLine();
 
             Customer newCustomer = new Customer(nic, name, address, contact);
-            ds.Customers.Add(newCustomer);
+            dataStore.Customers.Add(newCustomer);
             Console.WriteLine("Customer registered successfully.");
         }
 
@@ -78,7 +77,8 @@ namespace BookstoreApp
             Console.Write("Enter Customer NIC: ");
             string nic = Console.ReadLine();
 
-            Customer customer = ds.Customers.Find(c => c.NIC == nic);
+            var dataStore = DataStore.GetInstance();
+            Customer customer = dataStore.Customers.Find(c => c.NIC == nic);
 
             if (customer == null)
             {
@@ -86,7 +86,7 @@ namespace BookstoreApp
                 return;
             }
 
-            var existingCart = ds.ShoppingCarts.Find(cart => cart.CartOwner.NIC == nic);
+            var existingCart = dataStore.ShoppingCarts.Find(cart => cart.CartOwner.NIC == nic);
             if (existingCart != null)
             {
                 Console.WriteLine("Error: This customer already has a shopping cart.");
@@ -94,7 +94,7 @@ namespace BookstoreApp
             }
 
             ShoppingCart cart = new ShoppingCart(customer);
-            ds.ShoppingCarts.Add(cart);
+            dataStore.ShoppingCarts.Add(cart);
             Console.WriteLine("Shopping cart created successfully.");
         }
 
@@ -106,7 +106,8 @@ namespace BookstoreApp
             Console.Write("Enter ISBN: ");
             string isbn = Console.ReadLine();
 
-            var existingBook = ds.Books.Find(b => b.ISBN == isbn);
+            var dataStore = DataStore.GetInstance();
+            var existingBook = dataStore.Books.Find(b => b.ISBN == isbn);
             if (existingBook != null)
             {
                 Console.WriteLine("Error: A book with this ISBN already exists.");
@@ -160,17 +161,19 @@ namespace BookstoreApp
 
             if (newBook != null)
             {
-                ds.Books.Add(newBook);
+                dataStore.Books.Add(newBook);
                 Console.WriteLine("Book added successfully.");
             }
         }
 
         static void AddOrderToCart()
         {
+            var dataStore = DataStore.GetInstance();
+
             Console.Write("Enter Customer NIC: ");
             string nic = Console.ReadLine();
 
-            ShoppingCart cart = ds.ShoppingCarts.Find(c => c.CartOwner.NIC == nic);
+            ShoppingCart cart = dataStore.ShoppingCarts.Find(c => c.CartOwner.NIC == nic);
             if (cart == null)
             {
                 Console.WriteLine("Error: Shopping cart not found for this customer.");
@@ -180,7 +183,7 @@ namespace BookstoreApp
             Console.Write("Enter Book ISBN: ");
             string isbn = Console.ReadLine();
 
-            Book book = ds.Books.Find(b => b.ISBN == isbn);
+            Book book = dataStore.Books.Find(b => b.ISBN == isbn);
             if (book == null)
             {
                 Console.WriteLine("Error: Book not found.");
@@ -205,24 +208,39 @@ namespace BookstoreApp
             }
 
             Order newOrder = new Order(book, copies);
-            ds.Orders.Add(newOrder); 
-            cart.AddOrder(newOrder);
+            dataStore.Orders.Add(newOrder); 
+            cart.Orders.Add(newOrder);
             Console.WriteLine("Order added to shopping cart successfully.");
         }
 
         static void ViewOrders()
         {
+            var dataStore = DataStore.GetInstance();
+
             Console.Write("Enter Customer NIC: ");
             string nic = Console.ReadLine();
 
-            ShoppingCart cart = ds.ShoppingCarts.Find(c => c.CartOwner.NIC == nic);
+            ShoppingCart cart = dataStore.ShoppingCarts.Find(c => c.CartOwner.NIC == nic);
             if (cart == null)
             {
                 Console.WriteLine("Error: Shopping cart not found for this customer.");
                 return;
             }
 
-            cart.ViewOrders();
+            Console.WriteLine($"\n--- Orders for Customer {cart.CartOwner.Name} ---");
+            if (cart.Orders.Count == 0)
+            {
+                Console.WriteLine("No orders in the shopping cart.");
+            }
+            else
+            {
+                foreach (var order in cart.Orders)
+                {
+                    Console.WriteLine(order.ToString());
+                    Console.WriteLine("-----------------------");
+                }
+                Console.WriteLine($"Total Cart Value: Rs. {cart.CalculateTotal():F2}");
+            }
         }
     }
 }

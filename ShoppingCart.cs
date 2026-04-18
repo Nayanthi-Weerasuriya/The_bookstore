@@ -35,28 +35,5 @@ namespace BookstoreApp
             }
             return total;
         }
-
-        public void AddOrder(Order order)
-        {
-            this.Orders.Add(order);
-        }
-
-        public void ViewOrders()
-        {
-            Console.WriteLine($"\n--- Orders for Customer {CartOwner.Name} ---");
-            if (Orders.Count == 0)
-            {
-                Console.WriteLine("No orders in the shopping cart.");
-            }
-            else
-            {
-                foreach (var order in Orders)
-                {
-                    Console.WriteLine(order.ToString());
-                    Console.WriteLine("-----------------------");
-                }
-                Console.WriteLine($"Total Cart Value: Rs. {CalculateTotal():F2}");
-            }
-        }
     }
 }
